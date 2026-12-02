@@ -6,12 +6,35 @@ Todos los valores se obtuvieron leyendo directamente los dos archivos `.mat` de 
 
 ## 1. Archivos de esta carpeta
 
+La carpeta tiene dos subcarpetas: `caracterizacion_base` (escenario de referencia, corrida de 60 s) y `analisis_sensibilidad` (caracterización extendida). Para usar los comandos de MATLAB de este documento, primero hay que entrar con `cd` a la subcarpeta correspondiente.
+
 | Archivo | Copia de | Script que lo genera | Qué respalda en la tesis |
 |---|---|---|---|
-| `caracterizacion_60s.mat` | `results\citca\caracterizacion_60s.mat` | `matlab\Caracterizacion.m` con `Tsim = 60`, `seed = 1` | Escenario de referencia: Tabla M.2, Figura M.2, Tabla M.3 y todos los porcentajes de RB y de ventaja de PF (es la corrida publicada en CITCA) |
-| `sensibilidad_equi_1s.mat` | `results\caracterizacion_extendida\sensibilidad_equi_1s.mat` | `matlab\Caracterizacion_extendida.m` con UE equiespaciados, `Tsim = 1` s, `rng(1)` en cada corrida | Análisis de sensibilidad: Tabla M.4, Tabla M.5, Figura M.3 y los párrafos de análisis |
+| `caracterizacion_base\caracterizacion_60s.mat` | `results\citca\caracterizacion_60s.mat` | `matlab\Caracterizacion.m` con `Tsim = 60`, `seed = 1` | Escenario de referencia: Tabla M.2, Figura M.2, Tabla M.3 y todos los porcentajes de RB y de ventaja de PF (es la corrida publicada en CITCA) |
+| `analisis_sensibilidad\sensibilidad_equi_1s.mat` | `results\caracterizacion_extendida\sensibilidad_equi_1s.mat` | `matlab\Caracterizacion_extendida.m` con UE equiespaciados, `Tsim = 1` s, `rng(1)` en cada corrida | Análisis de sensibilidad: Tabla M.4, Tabla M.5, Figura M.3 y los párrafos de análisis |
 
-Los mismos números también están en CSV, en las carpetas originales: `results\citca\metricas_60s.csv`, `results\caracterizacion_extendida\metricas_N_equi_1s.csv`, `metricas_r_equi_1s.csv`, `metricas_fi_equi_1s.csv` y `comparacion_PF_RR_equi_1s.csv`.
+Los mismos números también están en archivos CSV, que se abren en Excel. Se copiaron a las subcarpetas:
+
+| Archivo CSV | Equivale a | Columnas |
+|---|---|---|
+| `caracterizacion_base\metricas_60s.csv` | `metA` de `caracterizacion_60s.mat` | Despachador, throughput (Mbps), eficiencia espectral, Jain, tiempo de ejecución (s) |
+| `analisis_sensibilidad\metricas_N_equi_1s.csv` | `res(1)` de `sensibilidad_equi_1s.mat` (barrido de N) | Parámetro, valor, despachador, throughput (Mbps), eficiencia espectral, Jain, % de RB sin bits (CQI 0), % de UE sin bits |
+| `analisis_sensibilidad\metricas_r_equi_1s.csv` | `res(2)` (barrido de r) | Igual que el anterior |
+| `analisis_sensibilidad\metricas_fi_equi_1s.csv` | `res(3)` (barrido de f_I) | Igual que el anterior |
+| `analisis_sensibilidad\comparacion_PF_RR_equi_1s.csv` | Diferencias PF − RR de las 18 condiciones | Diferencia de throughput (Mbps y %) y de Jain |
+
+Las figuras de la Metodología también están en las subcarpetas, en PNG y en PDF. Son las mismas imágenes que tiene el Word:
+
+| Figura | Archivo | Copia de |
+|---|---|---|
+| Figura M.2 | `caracterizacion_base\fig_tp_distancia_60s.png` / `.pdf` | `results\citca\` |
+| Figura M.3 | `analisis_sensibilidad\fig_compromiso_equi_1s.png` / `.pdf` | `results\caracterizacion_extendida\` |
+
+La Figura M.1 (diagrama de flujo) no está aquí porque no sale de una simulación.
+
+Las columnas de los CSV que terminan en `_IC` están vacías (`NaN`) en esta corrida y no se usan en la tesis.
+
+Los CSV no incluyen los datos por UE (distancia, RB y tasa de cada UE). Esos datos solo están en `infoA` de `caracterizacion_60s.mat`, así que los porcentajes de RB del escenario de referencia y el 57% del UE del borde solo se pueden verificar con el `.mat`.
 
 > **Importante:** para la tesis se deben usar solo estos dos `.mat`. Los demás archivos de `results\citca` son corridas anteriores, hechas con versiones intermedias del código, y algunos valores de PF no coinciden. Esos archivos son `caracterizacion.mat`, `caracterizacion_1s.mat`, `metricas.csv` y `metricas_1s.csv`. Por ejemplo, `metricas_1s.csv` da 30.12 Mbps para PF.
 
@@ -152,12 +175,3 @@ Los valores salen de `res(s).T/1e6` (Mbps) y de `res(s).J`. Las columnas son RR 
 | σ_I = N f_I e I_{i,k} nueva en cada RB | `RR_function.m`, líneas 108 y 144 |
 
 ---
-
-## 5. Observaciones para revisar en el texto
-
-1. **"con r = 250 m, donde todos los UE tienen CQI 15"** no es exacto. Si todos los RB tuvieran CQI 15, RR daría 44.793 Mbps, pero da 44.719 Mbps, o sea el 99.83% del máximo. Por la interferencia, unos pocos RB quedan con CQI menor a 15. Por lo mismo, en esa condición PF y RR casi empatan (+0.17%) pero no empatan exactamente, como sí ocurre con f_I = 0. Una redacción más exacta sería "donde prácticamente todos los RB tienen CQI 15". Lo mismo aplica a "todos los UE tienen el canal saturado (CQI 15)" en la conclusión.
-2. **"PF conserva una ventaja estable sobre RR"** depende de cómo se mida. En Mbps, la ventaja es casi constante para r ≥ 750 m (3.62, 3.85, 3.96 y 3.43 Mbps). En porcentaje, crece con el radio: 0.2%, 6.8%, 11.2%, 14.6%, 17.9% y 18.2% para r = 250…1500 m. Si se deja "estable", conviene aclarar que se refiere a la diferencia en Mbps.
-3. **"18 condiciones"** cuenta la condición base tres veces, así que son 16 condiciones distintas. Es aceptable si se entiende como 3 barridos × 6 valores.
-4. **El 15% de la Tabla M.3** es 14.53% redondeado. Con un decimal sería 14.5%.
-5. **Duración diferente.** La Tabla M.3 viene de la corrida de 60 s y la Tabla M.5 de corridas de 1 s. La condición base coincide al redondear, pero no son la misma simulación.
-6. **Reproducibilidad.** `BCQI_function.m` se modificó después de generar ambos `.mat`: ahora resuelve empates exactos al azar (README de `matlab`, §7, punto 7). Con UE equiespaciados y f_I > 0 no hay empates exactos, así que los resultados no deberían cambiar. Aun así, si se vuelven a correr los scripts, conviene confirmar que se reproducen estos valores.
