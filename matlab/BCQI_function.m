@@ -174,6 +174,12 @@ for k = 1:RBxFrame
     SNRenRB = vSNR(:,k);
     SNRmax = max(SNRenRB);
     active_UE = find(SNRenRB == SNRmax);
+    % Empate exacto (p. ej. sin interferencia y dos UE a menos de la
+    % distancia minima del modelo de canal, con la misma perdida): se
+    % atiende a uno al azar, igual que en BET_FAST y PF_FAST
+    if numel(active_UE) > 1
+        active_UE = active_UE(randi(numel(active_UE)));
+    end
 
     %disp("Usuario con mejor CQI:")
     %disp(active_UE)
